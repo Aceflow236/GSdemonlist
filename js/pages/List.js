@@ -1,7 +1,7 @@
 import { store } from "../main.js";
 import { embed } from "../util.js";
 import { score } from "../score.js";
-import { fetchEditors, fetchList } from "../content.js";
+import { fetchEditors, fetchList, loadDetails } from "../content.js";
 
 import Spinner from "../components/Spinner.js";
 import LevelAuthors from "../components/List/LevelAuthors.js";
@@ -30,7 +30,7 @@ export default {
                         </td>
                         <td class="level" :class="{ 'active': selected == i, 'error': !level }">
                             <button @click="selected = i">
-                                <span class="type-label-lg">{{ level?.name || \`Error (\${err}.json)\` }}</span>
+                                <span class="type-label-lg">{{ level?.name || \`Failed: \${err}\` }}</span>
                             </button>
                         </td>
                     </tr>
@@ -71,7 +71,7 @@ export default {
                                 <img v-if="record.mobile" :src="\`/assets/phone-landscape\${store.dark ? '-dark' : ''}.svg\`" alt="Mobile">
                             </td>
                             <td class="hz">
-                                <p>{{ record.hz }}Hz</p>
+                                <p v-if="record.hz">{{ record.hz }}Hz</p>
                             </td>
                         </tr>
                     </table>
@@ -138,7 +138,7 @@ export default {
     }),
     computed: {
         level() {
-            return this.list[this.selected][0];
+            return this.list[this.selected]?.[0];
         },
         video() {
             if (!this.level.showcase) {
@@ -155,6 +155,7 @@ export default {
     async mounted() {
         // Hide loading spinner
         this.list = await fetchList();
+        await loadDetails(this.list?.[0]?.[0]);
         this.editors = await fetchEditors();
 
         // Error handling
@@ -167,7 +168,7 @@ export default {
                 ...this.list
                     .filter(([_, err]) => err)
                     .map(([_, err]) => {
-                        return `Failed to load level. (${err}.json)`;
+                        return `Failed to load player. (${err})`;
                     })
             );
             if (!this.editors) {
@@ -176,6 +177,11 @@ export default {
         }
 
         this.loading = false;
+    },
+    watch: {
+        selected(i) {
+            loadDetails(this.list[i]?.[0]);
+        },
     },
     methods: {
         embed,
