@@ -1,4 +1,4 @@
-import { round, score } from './score.js';
+import { round, score, setLevelCount } from './score.js';
 
 /**
  * Path to directory containing `_list.json` and all levels
@@ -73,6 +73,7 @@ export async function fetchList() {
     const list = [...levels.values()]
         .sort((a, b) => a.position - b.position)
         .map((level) => [level, null]);
+    setLevelCount(list.length);
     return [...list, ...failed];
 }
 

@@ -3,6 +3,25 @@
  */
 const scale = 3;
 
+const MAX_POINTS = 500; // points for #1
+const MIN_POINTS = 1; // points for the last level
+
+/** Number of levels on the list, set by fetchList() */
+let nbLevels = 150;
+
+export function setLevelCount(n) {
+    nbLevels = n;
+}
+
+/** f(x) = a / sqrt((x - 1) / 50 + b) - 100, with f(1) = max and f(nbLevels) = min */
+function points(rank) {
+    if (nbLevels <= 1) return MAX_POINTS;
+    const ratio = (100 + MAX_POINTS) / (100 + MIN_POINTS);
+    const b = (nbLevels - 1) / 50 / (ratio ** 2 - 1);
+    const a = (100 + MAX_POINTS) * Math.sqrt(b);
+    return a / Math.sqrt((rank - 1) / 50 + b) - 100;
+}
+
 /**
  * Calculate the score awarded when having a certain percentage on a list level
  * @param {Number} rank Position on the list
@@ -11,20 +30,7 @@ const scale = 3;
  * @returns {Number}
  */
 export function score(rank, percent, minPercent) {
-    if (rank > 150) {
-        return 0;
-    }
-    if (rank > 75 && percent < 100) {
-        return 0;
-    }
-
-    // Old formula
-    /*
-    let score = (100 / Math.sqrt((rank - 1) / 50 + 0.444444) - 50) *
-        ((percent - (minPercent - 1)) / (100 - (minPercent - 1)));
-    */
-    // New formula
-    let score = (-24.9975*Math.pow(rank-1, 0.4) + 200) *
+    let score = points(rank) *
         ((percent - (minPercent - 1)) / (100 - (minPercent - 1)));
 
     score = Math.max(0, score);
@@ -33,7 +39,7 @@ export function score(rank, percent, minPercent) {
         return round(score - score / 3);
     }
 
-    return Math.max(round(score), 0);
+    return round(score);
 }
 
 export function round(num) {

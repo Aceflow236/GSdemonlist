@@ -1,93 +1,93 @@
-.page-leaderboard-container {
-    display: block;
-}
+.page-leaderboard-container { display: block; }
+
 .page-leaderboard {
+    --surface: color-mix(in srgb, var(--color-on-background) 5%, var(--color-background));
+    --line: color-mix(in srgb, var(--color-on-background) 12%, transparent);
     height: 100%;
     display: grid;
-    grid-template-columns: minmax(24rem, 2fr) 3fr;
-    grid-template-rows: max-content 1fr;
+    grid-template-columns: minmax(20rem, 2fr) 3fr;
+    grid-template-rows: max-content minmax(0, 1fr);
     column-gap: 2rem;
     max-width: 80rem;
     margin: 0 auto;
 }
 .page-leaderboard > div {
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
 }
-.page-leaderboard .error-container {
-    grid-row: 1;
-    grid-column: 1 / span 2;
-}
+.page-leaderboard .error-container { grid-row: 1; grid-column: 1 / -1; }
 .page-leaderboard .error-container .error {
-    padding: 1rem;
-    background-color: var(--color-error);
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--color-error);
     color: var(--color-on-error);
 }
 .page-leaderboard .board-container,
 .page-leaderboard .player-container {
     grid-row: 2;
-    padding-block: 2rem;
+    padding-block: 1.5rem;
 }
-.page-leaderboard .board-container {
-    padding-inline: 1rem;
-}
-.page-leaderboard .board {
-    table-layout: auto;
-    display: block;
-    width: 100%;
-}
-.page-leaderboard .board .rank {
-    padding-block: 1rem;
-    text-align: end;
-}
+.page-leaderboard .board-container { padding-inline: 1rem; }
+
+/* Player ranking */
+.page-leaderboard .board { width: 100%; table-layout: auto; }
+.page-leaderboard .board .rank,
 .page-leaderboard .board .total {
-    padding: 1rem;
     text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
 }
-.page-leaderboard .board .user {
-    width: 100%;
-}
+.page-leaderboard .board .rank { padding-right: 0.5rem; opacity: 0.55; }
+.page-leaderboard .board .total { padding-inline: 0.5rem 1rem; }
+.page-leaderboard .board .user { width: 100%; padding-block: 0.125rem; }
 .page-leaderboard .board .user button {
-    background-color: var(--color-background);
-    color: var(--color-on-background);
-    border: none;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 0;
     border-radius: 0.5rem;
-    padding: 1rem;
+    background: transparent;
+    color: inherit;
     text-align: start;
-    word-break: normal;
     overflow-wrap: anywhere;
-}
-.page-leaderboard .board .user button:hover {
-    background-color: var(--color-background-hover);
-    color: var(--color-on-background-hover);
     cursor: pointer;
+    transition: background-color 120ms;
 }
+.page-leaderboard .board .user button:hover { background: var(--color-background-hover); }
 .page-leaderboard .board .user.active button {
-    background-color: var(--color-primary);
+    background: var(--color-primary);
     color: var(--color-on-primary);
 }
+.page-leaderboard button:focus-visible,
+.page-leaderboard a:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* Selected player */
 .page-leaderboard .player {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
-    padding-right: 2rem;
+    gap: 1.5rem;
+    padding-inline: 0.25rem 1rem;
 }
-.page-leaderboard .player .table {
-    table-layout: fixed;
-}
-.page-leaderboard .player .table tr td:not(:last-child) {
-    padding-right: 2rem;
-}
-.page-leaderboard .player .table p,
-.page-leaderboard .player .table a {
-    padding-block: 1rem;
-}
-.page-leaderboard .player .table .rank p,
-.page-leaderboard .player .table .score p {
+.page-leaderboard .player .table { width: 100%; table-layout: auto; }
+.page-leaderboard .player .table tr { border-bottom: 1px solid var(--line); }
+.page-leaderboard .player .table tr:hover { background: var(--surface); }
+.page-leaderboard .player .table td { padding: 0.875rem 0.5rem; }
+.page-leaderboard .player .table .rank,
+.page-leaderboard .player .table .score {
     text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
 }
-.page-leaderboard .player .table .level {
-    width: 100%;
-}
-.page-leaderboard .player .table a:hover {
-    text-decoration: underline;
+.page-leaderboard .player .table .level { width: 100%; overflow-wrap: anywhere; }
+.page-leaderboard .player .table a:hover { text-decoration: underline; }
+
+/* Narrow screens: stack the columns */
+@media (max-width: 60rem) {
+    .page-leaderboard { display: block; overflow-y: auto; }
+    .page-leaderboard > div { overflow: visible; }
+    .page-leaderboard > .board-container { max-height: 40vh; overflow-y: auto; }
+    .page-leaderboard .player-container { padding-inline: 1rem; }
 }
